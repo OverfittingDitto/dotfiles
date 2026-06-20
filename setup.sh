@@ -343,7 +343,7 @@ echo
 
 # --- 計画セクション (表示を短くするためのヘルパー) -------------------------
 # ${1/#$HOME/~} は「先頭の $HOME を ~ に置換」する Bash の機能。
-# 例: /Users/katadai/.zshrc → ~/.zshrc
+# 例: /Users/alice/.zshrc → ~/.zshrc
 short_home()   { printf '%s' "${1/#$HOME/~}"; }
 short_source() { printf '%s' "${1/#$DOTFILES_DIR/.}"; }
 
