@@ -138,7 +138,7 @@ LINK_TO_HOME=(
 )
 
 LINK_TO_SUBDIR=(
-  "claude=.claude"       # config/claude/* → ~/.claude/* (Claude Code は ~/.config ではなく ~/.claude を読む)
+  # 例: "foo=.foo"       # config/foo/* → ~/.foo/*
 )
 
 
@@ -288,7 +288,7 @@ if [ -d "$DOTFILES_DIR/config" ]; then
         add_plan "$HOME/$(basename "$f")" "$f" "$name"
       done
     elif subdir="$(subdir_for "$name")"; then
-      # ファイル単位で ~/<subdir>/ にリンク (例: claude → ~/.claude/)
+      # ファイル単位で ~/<subdir>/ にリンク (例: foo → ~/.foo/)
       for f in "$src"/*; do
         [ -e "$f" ] || continue
         [ -d "$f" ] && continue       # サブディレクトリは扱わない
