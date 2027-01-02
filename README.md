@@ -77,6 +77,7 @@ cd ~/dotfiles
 | --- | --- |
 | Nix（Home Manager） | Neovim、ripgrep、fd、delta、Tree-sitter CLI、C コンパイラなどの共通ツール |
 | Homebrew | Nix を使わない Mac の共通ツール。C コンパイラには Xcode Command Line Tools も使える |
+| Homebrew（`brew install merman-cli`） | Markdown 内の Mermaid を図にする merman。ブラウザ不要。未導入ならコードのまま表示する |
 | mise（`config/mise/config.toml`） | 言語ランタイム、言語サーバー、フォーマッター |
 
 言語サーバーとフォーマッターは `mise install` でまとめて導入する。gofmt は Go に、rustfmt と rust-analyzer は Rust ツールチェーンに含まれる。
