@@ -404,9 +404,17 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- TypeScript 7 は tsserver を廃止し、tsc に LSP を内蔵している。
 vim.lsp.config("tsgo", { cmd = { "tsc", "--lsp", "--stdio" } })
 
+-- 保存時に配列まで1行ずつ展開されるのを防ぐ。
+vim.lsp.config("jsonls", { init_options = { provideFormatter = false } })
+
 vim.lsp.enable("gopls")         -- Go
 vim.lsp.enable("tsgo")          -- TypeScript / JavaScript
 vim.lsp.enable("rust_analyzer") -- Rust
 vim.lsp.enable("lua_ls")        -- Lua
 vim.lsp.enable("ty")            -- Python（型・補完・定義ジャンプ）
 vim.lsp.enable("ruff")          -- Python（Lint・自動修正）
+vim.lsp.enable("marksman")      -- Markdown（リンク補完・リンク切れ検出）
+vim.lsp.enable("taplo")         -- TOML
+vim.lsp.enable("html")          -- HTML
+vim.lsp.enable("cssls")         -- CSS
+vim.lsp.enable("jsonls")        -- JSON

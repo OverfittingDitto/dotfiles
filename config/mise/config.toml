@@ -19,3 +19,6 @@ ty = "latest"
 stylua = "latest"
 ruff = "latest"
 prettier = "latest"
+
+# Git
+"github:CoreyKaylor/diffbandit" = "latest"

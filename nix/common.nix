@@ -23,6 +23,8 @@ let
 
   # nixpkgs 未収録の自作ビルド (詳細は nix/keifu.nix)。
   keifu = pkgs.callPackage ./keifu.nix { };
+  # 同じく未収録。公式のビルド済みバイナリ (詳細は nix/merman.nix)。
+  merman = pkgs.callPackage ./merman.nix { };
 in
 {
   # --- インストールするパッケージ ------------------------------------------
@@ -86,6 +88,10 @@ in
       openclSupport        = false;
       ddcutil              = null;   # 輝度センサ(ddc)系を除外
     })
+
+    # Neovim の画像表示 (Snacks)
+    imagemagick  # 画像の変換と寸法の確認
+    merman       # Markdown 内の Mermaid を図にする
 
     # Neovim treesitter のパーサビルド用ツールチェーン。
     # nvim 0.12 の nvim-treesitter (main) は `tree-sitter build` でパーサを
