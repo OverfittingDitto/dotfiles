@@ -294,6 +294,7 @@ require("gitsigns").setup()
 -- `-` で開く/閉じるをトグル。親ディレクトリへは ".." を選択する。
 require("oil").setup({
     default_file_explorer = true,
+    delete_to_trash = true, -- 完全に削除せず、ゴミ箱へ送る
     view_options = { show_hidden = true },
     keymaps = {
         ["-"] = "actions.close", -- Oil 内では `-` で閉じる (デフォは parent)
