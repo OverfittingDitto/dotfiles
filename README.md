@@ -71,6 +71,19 @@ cd ~/dotfiles
 
 「リンク先がこのリポジトリ配下を指す symlink」だけを対象にするため、リンク切れになっていても検出・削除できます。
 
+## Neovim の外部ツール
+
+| 管理先 | 担当 |
+| --- | --- |
+| Nix（Home Manager） | Neovim、ripgrep、fd、delta、Tree-sitter CLI、C コンパイラなどの共通ツール |
+| Homebrew | Nix を使わない Mac の共通ツール。C コンパイラには Xcode Command Line Tools も使える |
+| mise（`config/mise/config.toml`） | 言語ランタイム、言語サーバー、フォーマッター |
+
+言語サーバーとフォーマッターは `mise install` でまとめて導入する。gofmt は Go に、rustfmt と rust-analyzer は Rust ツールチェーンに含まれる。
+
+Neovim は `PATH` にあるコマンドを使うため、mise を有効にしたシェルから起動する。
+`:echo exepath('gopls')` でパスが表示されれば準備完了。空なら `mise install` を実行し、シェルを開き直す。
+
 ## Nix (home-manager) でパッケージを管理する
 
 CLIツールを Homebrew ではなく Nix で管理したい場合の手順。**Mac / SSH先 / WSL いずれでも同じ `nix/common.nix` でツールが揃います。** GUIアプリ (Ghostty, OrbStack, Zed 等) と `trash` は引き続き Homebrew に残します。
@@ -313,15 +326,18 @@ LINK_TO_HOME=(
 - sheldon経由のzshプラグイン: `zsh-defer`, `zsh-completions`, `zsh-autosuggestions`, `fast-syntax-highlighting`, `zsh-history-substring-search`
 
 ### エディタ
-- **Neovim** (`config/nvim/`) — メインエディタ。`vim.pack` でプラグイン管理、blink.cmp + LSP
+- **Neovim** (`config/nvim/`) — `vim.pack` でプラグインを管理。標準補完と LSP を使う。
+  - `Tab` / `Shift-Tab` で候補を選び、`Enter` で確定。未選択なら改行する。
+  - ファイルパスの補完は挿入モードで `Ctrl-X` → `Ctrl-F`。
+  - 従来の補完と比較するときは `NVIM_BLINK=1 nvim` で起動する。
 - **Vim** (`config/vim/`) — 持ち運び用シンプル設定
 - **Zed** (`config/zed/`) — GUIエディタ
 
 ### パッケージ / バージョン管理
 - **Nix / home-manager** (`flake.nix`, `nix/common.nix`) — CLIツールのクロスプラットフォーム管理。Mac/SSH/WSL 共通。詳細は[Nixセクション](#nix-home-manager-でパッケージを管理する)
 - **nh** — Nix操作のラッパCLI (`programs.nh` で導入)。`nh home switch -c default --impure` で適用すると、ビルド過程のツリー表示と前世代との色付き差分が出る。`nh search` でパッケージ検索、`nh clean` でGCも
-- **Homebrew** — macOS / Linuxbrew パッケージマネージャ。GUIアプリ (Cask) と `trash` 用に併用。`.zprofile` で自動 activate
-- **mise** (`config/mise/`) — Go / Node / Python / Rust / pnpm / uv のランタイム管理
+- **Homebrew** — macOS の GUI アプリ (Cask) と `trash` を管理。Nix を使わない Mac では CLI も管理する。
+- **mise** (`config/mise/`) — Go / Node / Python / Rust などのランタイムと、言語サーバー・フォーマッターの管理
 
 ### ファイル操作 (zshエイリアス)
 - **eza** — `ls` の代替。アイコンと Git ステータス表示
