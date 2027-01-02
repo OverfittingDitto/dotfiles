@@ -251,6 +251,17 @@ vim.api.nvim_create_autocmd("FileType", {
     end,
 })
 
+-- Snacks は画像の変換結果を消さないため、30日より古いものを起動時に消す。
+vim.schedule(function()
+    local dir = vim.fn.stdpath("cache") .. "/snacks/image"
+    for name, type in vim.fs.dir(dir) do
+        local path = dir .. "/" .. name
+        if type == "file" and os.time() - vim.fn.getftime(path) > 30 * 24 * 60 * 60 then
+            vim.fn.delete(path)
+        end
+    end
+end)
+
 -- ◆ render-markdown（見出し・表・チェックボックスの整形表示）
 require("render-markdown").setup({
     code = { disable = { "mermaid" } }, -- 図は Snacks が表示する
