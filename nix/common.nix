@@ -128,6 +128,12 @@ in
     "zed".source       = link "config/zed";
   };
 
+  # --- フォント (Linux) ------------------------------------------------------
+  # 端末の文字は手元の端末が描くが、画像にする文字はこのマシンのフォントで描く。
+  xdg.dataFile."fonts" = lib.mkIf pkgs.stdenv.isLinux {
+    source = "${pkgs.hackgen-nf-font}/share/fonts";
+  };
+
   # --- ホーム直下への symlink ----------------------------------------------
   # setup.sh の LINK_TO_HOME (zsh / vim) に対応。
   home.file = {
