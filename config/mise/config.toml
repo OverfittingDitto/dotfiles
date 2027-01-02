@@ -3,5 +3,19 @@ go = "latest"
 node = "latest"
 pnpm = "latest"
 python = "latest"
-rust = "latest"
+rust = { version = "latest", components = ["rust-analyzer", "rustfmt", "rust-src"] }
 uv = "latest"
+
+# Language servers
+"go:golang.org/x/tools/gopls" = "latest"
+lua-language-server = "latest"
+"npm:typescript" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+marksman = "latest"
+taplo = "latest"
+ty = "latest"
+
+# Formatters
+stylua = "latest"
+ruff = "latest"
+prettier = "latest"

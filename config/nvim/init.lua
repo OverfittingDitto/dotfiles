@@ -1,51 +1,54 @@
 -- =============================================================================
--- Simple & Minimal Neovim Config (Neovim v0.12+)
+-- Simple & Minimal Neovim Config (Neovim v0.13+)
 -- =============================================================================
 
 -- =============================================================================
 -- 1. プラグイン登録 (vim.pack)
 -- =============================================================================
 
+-- ロックファイルからの初回導入も拾うため、最初の pack.add より前に登録する。
+local install_diffbandit_native = false
+vim.api.nvim_create_autocmd("PackChanged", {
+    callback = function(ev)
+        if ev.data.kind == "install" and ev.data.spec.name == "diffbandit.nvim" then
+            install_diffbandit_native = true
+        end
+    end,
+})
+
+-- NVIM_BLINK=1 nvim で従来の補完に戻せる。
+local use_blink = vim.env.NVIM_BLINK == "1"
+if use_blink then
+    vim.pack.add({
+        "https://github.com/Saghen/blink.cmp",
+        "https://github.com/Saghen/blink.lib",
+    })
+end
+
 vim.pack.add({
-    -- 補完
-    "https://github.com/Saghen/blink.cmp",
-    "https://github.com/Saghen/blink.lib",
-
-    -- AI インライン補完（有効化する場合はコメント解除）
-    -- "https://github.com/supermaven-inc/supermaven-nvim",
-
     -- Git
-    "https://github.com/sindrets/diffview.nvim",
+    "https://github.com/CoreyKaylor/diffbandit.nvim",
     "https://github.com/lewis6991/gitsigns.nvim",
 
     -- LSP
     "https://github.com/neovim/nvim-lspconfig",
-    "https://github.com/mason-org/mason.nvim",
 
-    -- Treesitter（コミュニティフォーク版 / 要 tree-sitter CLI）
-    "https://github.com/neovim-treesitter/nvim-treesitter",
-    "https://github.com/neovim-treesitter/treesitter-parser-registry",
+    -- Treesitter（main / 要 tree-sitter CLI）
+    { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 
-    -- ファイル操作・検索・ジャンプ
+    -- ファイル操作
     "https://github.com/stevearc/oil.nvim",
-    "https://github.com/nvim-telescope/telescope.nvim",
-    "https://github.com/nvim-lua/plenary.nvim",
-    "https://github.com/folke/flash.nvim",
 
     -- コーディング支援
     "https://github.com/altermo/ultimate-autopair.nvim",
-    -- "https://github.com/echasnovski/mini.nvim",
     "https://github.com/stevearc/conform.nvim",
-
-    -- Terminal
-    "https://github.com/akinsho/toggleterm.nvim",
 
     -- UI・外観
     "https://github.com/catppuccin/nvim",
     "https://github.com/nvim-lualine/lualine.nvim",
     "https://github.com/akinsho/bufferline.nvim",
     "https://github.com/nvim-tree/nvim-web-devicons",
-    "https://github.com/shellRaining/hlchunk.nvim",
+    "https://github.com/folke/snacks.nvim",
 
     -- Tiny UI シリーズ
     "https://github.com/rachartier/tiny-cmdline.nvim",
@@ -169,6 +172,7 @@ require("catppuccin").setup({
     transparent_background = true,
     custom_highlights = function()
         return {
+            SnacksIndentChunk = { fg = "#806D9C" },
             NormalFloat = { bg = "NONE" },
             FloatBorder = { bg = "NONE" },
         }
@@ -180,87 +184,100 @@ vim.cmd.colorscheme("catppuccin-frappe")
 -- ◆ 実験的 UI2（0.12 新コア UI）
 require("vim._core.ui2").enable()
 
+-- ◆ Snacks（検索・ターミナル・インデント）
+require("snacks").setup({
+    picker = { enabled = true, ui_select = false },
+    terminal = {
+        win = { position = "float", border = "rounded", width = 0.85, height = 0.8 },
+    },
+    indent = {
+        enabled = true,
+        animate = { enabled = true, style = "down", duration = { step = 20, total = 300 } },
+        chunk = {
+            enabled = true,
+            char = { corner_top = "╭", corner_bottom = "╰", horizontal = "─", vertical = "│", arrow = ">" },
+        },
+    },
+})
+
+map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find files" })
+map("n", "<leader>fg", function() Snacks.picker.grep() end, { desc = "Live grep" })
+map("n", "<leader>fb", function() Snacks.picker.buffers() end, { desc = "Buffers" })
+map({ "n", "i", "t" }, "<C-j>", function() Snacks.terminal.toggle() end, { desc = "Toggle terminal" })
+
 -- ◆ tiny-cmdline（中央コマンドライン）
 require("tiny-cmdline").setup({
-    on_reposition = require("tiny-cmdline").adapters.blink,
+    on_reposition = use_blink and require("tiny-cmdline").adapters.blink or nil,
     native_types  = {},
-    window        = { border = "rounded", row = "50%", col = "50%" },
+    position      = { x = "50%", y = "50%" },
+    border        = "rounded",
 })
 
 -- ◆ tiny-code-action（LSP コードアクション）
-require("tiny-code-action").setup({ backend = "delta" })
+require("tiny-code-action").setup({ backend = "delta", picker = "snacks" })
 map("n", "<leader>ca", function() require("tiny-code-action").code_action() end, { silent = true })
 
 -- ◆ tiny-inline-diagnostic（インラインエラー）
 require("tiny-inline-diagnostic").setup()
 
--- ◆ Mason（LSP サーバー管理）
-require("mason").setup()
+-- ◆ Treesitter（パーサーは :TSInstall で導入）
+vim.api.nvim_create_autocmd("FileType", {
+    callback = function(ev)
+        local lang = vim.treesitter.language.get_lang(ev.match)
+        if lang and vim.treesitter.language.add(lang) then
+            vim.treesitter.start(ev.buf, lang)
+        end
+    end,
+})
 
--- ◆ blink.cmp（自動補完）
--- fuzzy マッチャは Lua 実装を使う。Rust 製ネイティブは cargo + C コンパイラで
--- 起動時ビルドが要り、ツールチェーンの無いマシン (SSH先/クリーンなNix環境) で
--- 失敗するため。Lua 実装ならビルド不要でどこでも動く (速度はわずかに劣る程度)。
-local cmp = require("blink.cmp")
-cmp.setup({
-    fuzzy      = { implementation = "lua" },
-    keymap     = {
-        ["<Tab>"]   = { "select_next", "snippet_forward", "fallback" },
-        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-        ["<CR>"]    = { "accept", "fallback" },
-    },
-    sources    = { default = { "lsp", "path", "snippets", "buffer" } },
-    completion = {
-        list          = {
-            selection = {
-                preselect = false,
-                auto_insert = false,
-            },
+-- ◆ 補完
+if use_blink then
+    local cmp = require("blink.cmp")
+    cmp.setup({
+        fuzzy      = { implementation = "lua" },
+        keymap     = {
+            ["<Tab>"]   = { "select_next", "snippet_forward", "fallback" },
+            ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+            ["<CR>"]    = { "accept", "fallback" },
         },
-        menu          = { border = "rounded" },
-        documentation = { auto_show = true, window = { border = "rounded" } },
-        ghost_text    = { enabled = true },
-    },
-})
+        sources    = { default = { "lsp", "path", "snippets", "buffer" } },
+        completion = {
+            list          = {
+                selection = {
+                    preselect = false,
+                    auto_insert = false,
+                },
+            },
+            menu          = { border = "rounded" },
+            documentation = { auto_show = true, window = { border = "rounded" } },
+            ghost_text    = { enabled = true },
+        },
+    })
+else
+    opt.autocomplete = true
+    opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
+    opt.complete = { ".", "w", "b" }
+end
 
--- ◆ Supermaven（AI インライン補完）
--- blink.cmp と共存可。<C-l> で提案を確定。
--- 有効化する場合は pack.add の supermaven 行も合わせてコメント解除すること。
---
--- require("supermaven-nvim").setup({ disable_keymaps = true })
--- map("i", "<C-l>", function()
---     require("supermaven-nvim.completion_preview").on_accept_suggestion()
--- end, { silent = true, desc = "Accept Supermaven suggestion" })
-
--- ◆ Diffview（Git diff ビューア）
-require("diffview").setup({
-    watch_index = true,
-    file_panel  = { win_config = { type = "float", width = 30, height = 10 } },
-    view        = { default = { layout = "diff2_vertical" } },
-})
+-- ◆ DiffBandit（差分レビューと履歴）
+-- pack.add 後に公式インストーラーで検証・導入する。失敗時は Lua で続行。
+if install_diffbandit_native and vim.g.diffbandit_native ~= false
+    and vim.env.DIFFBANDIT_NATIVE ~= "0" and vim.env.DIFFBANDIT_NATIVE ~= "false" then
+    local ok, result, err = pcall(function()
+        return require("diffbandit.native_install").install({ version = "v0.3.0" })
+    end)
+    if not ok or not result then
+        vim.notify("DiffBandit: Rust コアの導入に失敗しました。Lua で続行します。\n"
+            .. tostring(ok and err or result), vim.log.levels.WARN)
+    end
+end
+require("diffbandit").setup()
+map("n", "<leader>gd", "<Cmd>DiffBandit git<CR>", { desc = "Git diff" })
+map("n", "<leader>gf", "<Cmd>DiffBandit current<CR>", { desc = "Git diff current file" })
+map("n", "<leader>gl", "<Cmd>DiffBandit log<CR>", { desc = "Git log" })
 
 -- ◆ Gitsigns（行ごとの Git 状態表示）
 require("gitsigns").setup()
-
--- ◆ Claude Code 連動：Git 変更検知で Diffview を自動展開
--- tmux で Claude が編集した直後に差分を自動表示したい場合に有効化する。
--- Diffview が既に開いていれば Refresh、未開なら DiffviewOpen を実行。
---
--- vim.api.nvim_create_autocmd("User", {
---     pattern  = "GitSignsUpdate",
---     callback = function()
---         if vim.fn.mode() ~= "n" then return end
---         vim.cmd("checktime")
---         local diffview_open = false
---         for _, win in ipairs(vim.api.nvim_list_wins()) do
---             if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "DiffviewFiles" then
---                 diffview_open = true
---                 break
---             end
---         end
---         vim.cmd(diffview_open and "DiffviewRefresh" or "DiffviewOpen")
---     end,
--- })
 
 -- ◆ Oil（ファイラー）
 -- `-` で開く/閉じるをトグル。親ディレクトリへは ".." を選択する。
@@ -273,48 +290,29 @@ require("oil").setup({
 })
 map("n", "-", "<CMD>Oil<CR>", { desc = "Open Oil" })
 
-require("toggleterm").setup({
-    open_mapping = [[<C-j>]],
-    direction = "float",
-    float_opts = {
-        border = "curved",
-        width = 150,
-        height = 40,
-        winblend = 0,
-    },
-    hide_numbers = true,
-    shade_terminals = true,
-    start_in_insert = true,
-    insert_mappings = true,
-    persist_size = true,
-})
-
--- ◆ Telescope（ファジーファインダー）
-local tb = require("telescope.builtin")
-map("n", "<leader>ff", tb.find_files, { desc = "Find files" })
-map("n", "<leader>fg", tb.live_grep, { desc = "Live grep" })
-map("n", "<leader>fb", tb.buffers, { desc = "Buffers" })
-
--- ◆ Flash（カーソルジャンプ）
-require("flash").setup()
-map({ "n", "x", "o" }, "s", function() require("flash").jump() end, { desc = "Flash jump" })
-
 -- ◆ Ultimate Autopair（括弧補完）
 require("ultimate-autopair").setup()
 
--- ◆ mini.comment（gc でコメントアウト）
--- require("mini.comment").setup()
-
--- ◆ mini.surround（テキストオブジェクト囲み操作）
--- flash.nvim が s を使うため、ys / ds / cs にリマップして共存。
---
--- require("mini.surround").setup({
---     mappings = {
---         add     = "ys", -- ysiw" → 単語を " で囲む
---         delete  = "ds", -- ds"   → " を削除
---         replace = "cs", -- cs"'  → " を ' に置換
---     },
--- })
+if not use_blink then
+    -- メニューが閉じているときは標準のスニペット移動と括弧内改行を使う。
+    for key, action in pairs({ ["<Tab>"] = "<Down>", ["<S-Tab>"] = "<Up>", ["<CR>"] = "<C-y>" }) do
+        local original = vim.fn.maparg(key, "i", false, true)
+        local fallback = "<Plug>(native-fallback-" .. key:sub(2, -2) .. ")"
+        map("i", fallback, original.callback or original.rhs, {
+            expr = original.expr == 1,
+            replace_keycodes = original.replace_keycodes == 1,
+        })
+        map("i", key, function()
+            if vim.fn.pumvisible() == 1 then
+                if key ~= "<CR>" or vim.fn.complete_info({ "selected" }).selected >= 0 then
+                    return action
+                end
+                return "<C-e>" .. fallback
+            end
+            return fallback
+        end, { expr = true, silent = true })
+    end
+end
 
 -- ◆ Conform（フォーマッター）
 require("conform").setup({
@@ -332,44 +330,48 @@ require("conform").setup({
 })
 
 -- ◆ Lualine（ステータスライン）
+vim.o.showmode = false
 require("lualine").setup({
     options = {
-        -- powerline 風セパレータ（シャープ版は下の行をコメント解除）
-        section_separators   = { left = "", right = "" },
-        component_separators = {},
-        -- section_separators   = { left = "", right = "" },
-        -- component_separators = { left = "", right = "" },
+        section_separators   = { left = "", right = "" },
+        component_separators = { left = "", right = "" },
         globalstatus         = true,
         theme                = "auto",
     },
     sections = {
-        -- powerline 風モード表示（丸みのある版は下をコメント解除）
         lualine_a = { "mode" },
-        -- lualine_a = { { "mode", separator = { left = "" }, right_padding = 2 } },
-        lualine_b = { "filename", "branch" },
+        lualine_b = { "branch" },
         lualine_c = {
-            "%=", -- 以降を中央寄せ
-            { "diff", symbols = { added = " ", modified = " ", removed = " " } },
-            { "diagnostics", symbols = { error = "󰅚 ", warn = "󰀪 ", info = "󰋽 ", hint = "󰌶 " } },
+            { "diff", symbols = { added = "+", modified = "~", removed = "-" } },
+            "diagnostics",
         },
-        lualine_x = { "encoding", "filetype" },
+        lualine_x = { "encoding" },
         lualine_y = { "lsp_status" },
-        lualine_z = { "location" },
-        -- lualine_z = { { "location", separator = { right = "" }, left_padding = 2 } },
+        lualine_z = { "filetype" },
     },
-    inactive_sections = {},
 })
 
 -- ◆ Bufferline（バッファタブ）
+local selected = { fg = "#ffffff", bg = "#414559", bold = true, italic = false }
 require("bufferline").setup({
-    options = { mode = "buffers", diagnostics = "nvim_lsp" },
-})
-
--- ◆ hlchunk（インデント・チャンク表示）
-require("hlchunk").setup({
-    chunk    = { enable = true },
-    indent   = { enable = true },
-    line_num = { enable = true },
+    options = {
+        diagnostics = "nvim_lsp",
+        always_show_bufferline = false,
+        show_close_icon = false,
+        show_buffer_close_icons = false,
+        separator_style = { "", "" },
+        tab_size = 0,
+        max_name_length = 26,
+        indicator = { style = "icon", icon = "▎" },
+    },
+    highlights = {
+        fill = { bg = "#292c3c" },
+        background = { fg = "#949cbb", bg = "#292c3c" },
+        buffer_selected = selected,
+        warning_selected = selected,
+        error_selected = selected,
+        indicator_selected = { fg = "#8caaee", bg = selected.bg },
+    },
 })
 
 -- =============================================================================
@@ -377,6 +379,11 @@ require("hlchunk").setup({
 -- =============================================================================
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
+        local client = vim.lsp.get_client_by_id(ev.data.client_id)
+        if not use_blink and client and client:supports_method("textDocument/completion", ev.buf) then
+            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+            vim.opt_local.complete:append("o")
+        end
         local opts = { buffer = ev.buf, silent = true }
         map("n", "gd", vim.lsp.buf.definition, opts)
         map("n", "K", vim.lsp.buf.hover, opts)
@@ -384,7 +391,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end,
 })
 
+-- 言語サーバーとフォーマッターは mise で管理する（config/mise/config.toml）。
+-- TypeScript 7 は tsserver を廃止し、tsc に LSP を内蔵している。
+vim.lsp.config("tsgo", { cmd = { "tsc", "--lsp", "--stdio" } })
+
 vim.lsp.enable("gopls")         -- Go
-vim.lsp.enable("ts_ls")         -- TypeScript / JavaScript
+vim.lsp.enable("tsgo")          -- TypeScript / JavaScript
 vim.lsp.enable("rust_analyzer") -- Rust
 vim.lsp.enable("lua_ls")        -- Lua
+vim.lsp.enable("ty")            -- Python（型・補完・定義ジャンプ）
+vim.lsp.enable("ruff")          -- Python（Lint・自動修正）
