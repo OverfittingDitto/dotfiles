@@ -172,10 +172,8 @@ require("catppuccin").setup({
             NormalFloat = { bg = "NONE" },
             FloatBorder = { bg = "NONE" },
             BlinkCmpMenu = { bg = "#292c3c" },
-            BlinkCmpMenuBorder = { fg = "#8caaee", bg = "#292c3c" },
             BlinkCmpDoc = { bg = "#292c3c" },
             BlinkCmpDocBorder = { fg = "#8caaee", bg = "#292c3c" },
-            BlinkCmpScrollBarThumb = { bg = "#8caaee" },
         }
     end,
 })
@@ -255,10 +253,10 @@ require("blink.cmp").setup({
     completion = {
         list = { selection = { preselect = false, auto_insert = false } },
         menu = {
-            border = "rounded",
-            max_height = 12, -- 枠の 2 行を含む
+            border = "none",
+            max_height = 10,
             draw = {
-                columns = { { "label" }, { "kind_icon", "kind", gap = 1 } },
+                columns = { { "kind_icon" }, { "label" } },
                 components = { label = { width = { max = 24 } } },
             },
         },
