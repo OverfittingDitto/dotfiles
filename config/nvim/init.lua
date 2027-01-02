@@ -172,10 +172,8 @@ require("catppuccin").setup({
             NormalFloat = { bg = "NONE" },
             FloatBorder = { bg = "NONE" },
             BlinkCmpMenu = { bg = "#292c3c" },
-            BlinkCmpMenuBorder = { fg = "#8caaee", bg = "#292c3c" },
             BlinkCmpDoc = { bg = "#292c3c" },
             BlinkCmpDocBorder = { fg = "#8caaee", bg = "#292c3c" },
-            BlinkCmpScrollBarThumb = { bg = "#8caaee" },
         }
     end,
 })
@@ -210,6 +208,7 @@ map({ "n", "i", "t" }, "<C-j>", function() Snacks.terminal.toggle() end, { desc 
 require("tiny-cmdline").setup({
     on_reposition = require("tiny-cmdline").adapters.blink,
     native_types  = {},
+    menu_col_offset = 0, -- 候補を入力文字の真下に揃える
     position      = { x = "50%", y = "50%" },
     border        = "rounded",
 })
@@ -255,10 +254,10 @@ require("blink.cmp").setup({
     completion = {
         list = { selection = { preselect = false, auto_insert = false } },
         menu = {
-            border = "rounded",
-            max_height = 12, -- 枠の 2 行を含む
+            border = "none",
+            max_height = 10,
             draw = {
-                columns = { { "label" }, { "kind_icon", "kind", gap = 1 } },
+                columns = { { "kind_icon" }, { "label" } },
                 components = { label = { width = { max = 24 } } },
             },
         },
