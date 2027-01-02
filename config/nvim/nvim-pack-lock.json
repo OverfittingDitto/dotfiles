@@ -49,10 +49,6 @@
       "rev": "b91ee5a77a6a9605d9c1aaf4fda74b66082c8297",
       "src": "git@github.com:stevearc/oil.nvim"
     },
-    "remark.nvim": {
-      "rev": "9c4c0001ab4a3ca58eed996979e4c9f2b4653e1e",
-      "src": "https://github.com/smnatale/remark.nvim"
-    },
     "snacks.nvim": {
       "rev": "b7ad0b6936caf42f8b62602db05b13dcad749783",
       "src": "https://github.com/folke/snacks.nvim"

@@ -50,7 +50,6 @@ vim.pack.add({
     "https://github.com/rachartier/tiny-code-action.nvim",
     "https://github.com/rachartier/tiny-inline-diagnostic.nvim",
     "https://github.com/rachartier/tiny-glimmer.nvim",
-    "https://github.com/smnatale/remark.nvim",
 })
 
 -- =============================================================================
@@ -287,11 +286,6 @@ require("diffbandit").setup({
 map("n", "<leader>gd", "<Cmd>DiffBandit git<CR>", { desc = "Git diff" })
 map("n", "<leader>gf", "<Cmd>DiffBandit current<CR>", { desc = "Git diff current file" })
 map("n", "<leader>gl", "<Cmd>DiffBandit log<CR>", { desc = "Git log" })
-
--- ◆ remark.nvim（コードへのコメントを集めて書き出す。差分画面では DiffBandit の gn / gy も使える）
-require("remark").setup({ virtual_text = true })
-map({ "n", "x" }, "gC", "<Cmd>RemarkComment<CR>", { desc = "Comment on code for review" })
-map("n", "<leader>rd", "<Cmd>RemarkDone<CR>", { desc = "Copy review comments" })
 
 -- ◆ Gitsigns（行ごとの Git 状態表示）
 require("gitsigns").setup()
