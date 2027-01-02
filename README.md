@@ -326,10 +326,8 @@ LINK_TO_HOME=(
 - sheldon経由のzshプラグイン: `zsh-defer`, `zsh-completions`, `zsh-autosuggestions`, `fast-syntax-highlighting`, `zsh-history-substring-search`
 
 ### エディタ
-- **Neovim** (`config/nvim/`) — `vim.pack` でプラグインを管理。標準補完と LSP を使う。
+- **Neovim** (`config/nvim/`) — `vim.pack` でプラグインを管理。補完は blink.cmp、言語機能は LSP を使う。
   - `Tab` / `Shift-Tab` で候補を選び、`Enter` で確定。未選択なら改行する。
-  - ファイルパスの補完は挿入モードで `Ctrl-X` → `Ctrl-F`。
-  - 従来の補完と比較するときは `NVIM_BLINK=1 nvim` で起動する。
 - **Vim** (`config/vim/`) — 持ち運び用シンプル設定
 - **Zed** (`config/zed/`) — GUIエディタ
 

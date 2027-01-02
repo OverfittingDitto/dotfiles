@@ -16,15 +16,6 @@ vim.api.nvim_create_autocmd("PackChanged", {
     end,
 })
 
--- NVIM_BLINK=1 nvim で従来の補完に戻せる。
-local use_blink = vim.env.NVIM_BLINK == "1"
-if use_blink then
-    vim.pack.add({
-        "https://github.com/Saghen/blink.cmp",
-        "https://github.com/Saghen/blink.lib",
-    })
-end
-
 vim.pack.add({
     -- Git
     "https://github.com/CoreyKaylor/diffbandit.nvim",
@@ -32,6 +23,10 @@ vim.pack.add({
 
     -- LSP
     "https://github.com/neovim/nvim-lspconfig",
+
+    -- 補完
+    "https://github.com/Saghen/blink.cmp",
+    "https://github.com/Saghen/blink.lib",
 
     -- Treesitter（main / 要 tree-sitter CLI）
     { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
@@ -175,6 +170,11 @@ require("catppuccin").setup({
             SnacksIndentChunk = { fg = "#806D9C" },
             NormalFloat = { bg = "NONE" },
             FloatBorder = { bg = "NONE" },
+            BlinkCmpMenu = { bg = "#292c3c" },
+            BlinkCmpMenuBorder = { fg = "#8caaee", bg = "#292c3c" },
+            BlinkCmpDoc = { bg = "#292c3c" },
+            BlinkCmpDocBorder = { fg = "#8caaee", bg = "#292c3c" },
+            BlinkCmpScrollBarThumb = { bg = "#8caaee" },
         }
     end,
 })
@@ -207,7 +207,7 @@ map({ "n", "i", "t" }, "<C-j>", function() Snacks.terminal.toggle() end, { desc 
 
 -- ◆ tiny-cmdline（中央コマンドライン）
 require("tiny-cmdline").setup({
-    on_reposition = use_blink and require("tiny-cmdline").adapters.blink or nil,
+    on_reposition = require("tiny-cmdline").adapters.blink,
     native_types  = {},
     position      = { x = "50%", y = "50%" },
     border        = "rounded",
@@ -231,33 +231,26 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 -- ◆ 補完
-if use_blink then
-    local cmp = require("blink.cmp")
-    cmp.setup({
-        fuzzy      = { implementation = "lua" },
-        keymap     = {
-            ["<Tab>"]   = { "select_next", "snippet_forward", "fallback" },
-            ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
-            ["<CR>"]    = { "accept", "fallback" },
-        },
-        sources    = { default = { "lsp", "path", "snippets", "buffer" } },
-        completion = {
-            list          = {
-                selection = {
-                    preselect = false,
-                    auto_insert = false,
-                },
+require("blink.cmp").setup({
+    fuzzy = { implementation = "lua" },
+    keymap = {
+        ["<Tab>"] = { "select_next", "snippet_forward", "fallback" },
+        ["<S-Tab>"] = { "select_prev", "snippet_backward", "fallback" },
+        ["<CR>"] = { "accept", "fallback" },
+    },
+    completion = {
+        list = { selection = { preselect = false, auto_insert = false } },
+        menu = {
+            border = "rounded",
+            max_height = 12, -- 枠の 2 行を含む
+            draw = {
+                columns = { { "label" }, { "kind_icon", "kind", gap = 1 } },
+                components = { label = { width = { max = 24 } } },
             },
-            menu          = { border = "rounded" },
-            documentation = { auto_show = true, window = { border = "rounded" } },
-            ghost_text    = { enabled = true },
         },
-    })
-else
-    opt.autocomplete = true
-    opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
-    opt.complete = { ".", "w", "b" }
-end
+        documentation = { auto_show = true, auto_show_delay_ms = 0, window = { border = "rounded" } },
+    },
+})
 
 -- ◆ DiffBandit（差分レビューと履歴）
 -- pack.add 後に公式インストーラーで検証・導入する。失敗時は Lua で続行。
@@ -292,27 +285,6 @@ map("n", "-", "<CMD>Oil<CR>", { desc = "Open Oil" })
 
 -- ◆ Ultimate Autopair（括弧補完）
 require("ultimate-autopair").setup()
-
-if not use_blink then
-    -- メニューが閉じているときは標準のスニペット移動と括弧内改行を使う。
-    for key, action in pairs({ ["<Tab>"] = "<Down>", ["<S-Tab>"] = "<Up>", ["<CR>"] = "<C-y>" }) do
-        local original = vim.fn.maparg(key, "i", false, true)
-        local fallback = "<Plug>(native-fallback-" .. key:sub(2, -2) .. ")"
-        map("i", fallback, original.callback or original.rhs, {
-            expr = original.expr == 1,
-            replace_keycodes = original.replace_keycodes == 1,
-        })
-        map("i", key, function()
-            if vim.fn.pumvisible() == 1 then
-                if key ~= "<CR>" or vim.fn.complete_info({ "selected" }).selected >= 0 then
-                    return action
-                end
-                return "<C-e>" .. fallback
-            end
-            return fallback
-        end, { expr = true, silent = true })
-    end
-end
 
 -- ◆ Conform（フォーマッター）
 require("conform").setup({
@@ -379,11 +351,6 @@ require("bufferline").setup({
 -- =============================================================================
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(ev)
-        local client = vim.lsp.get_client_by_id(ev.data.client_id)
-        if not use_blink and client and client:supports_method("textDocument/completion", ev.buf) then
-            vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-            vim.opt_local.complete:append("o")
-        end
         local opts = { buffer = ev.buf, silent = true }
         map("n", "gd", vim.lsp.buf.definition, opts)
         map("n", "K", vim.lsp.buf.hover, opts)
