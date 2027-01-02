@@ -267,6 +267,30 @@ require("render-markdown").setup({
     code = { disable = { "mermaid" } }, -- 図は Snacks が表示する
 })
 
+-- 整形や図は行数を変え、DiffBandit の行番号とずれるため、差分のタブでは原文のまま表示する。
+local function in_diff() return require("diffbandit").has_session() end
+local find_images = Snacks.image.doc.find_visible
+Snacks.image.doc.find_visible = function(buf, cb)
+    if in_diff() then return cb({}) end
+    return find_images(buf, cb)
+end
+local function sync_markdown_view()
+    local markdown, diff = require("render-markdown"), in_diff()
+    if markdown.get() == diff then markdown.set(not diff) end
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+        local buf = vim.api.nvim_win_get_buf(win)
+        -- 図の表示を更新させる。図を扱わないバッファでは何もしない。
+        pcall(vim.api.nvim_exec_autocmds, "WinScrolled", { group = "snacks.image.inline." .. buf, buffer = buf })
+    end
+    -- 図が消えた後（Snacks の待ち時間は 100ms）に、DiffBandit の行番号を計算し直させる。
+    if diff then vim.defer_fn(function() vim.api.nvim_exec_autocmds("VimResized", {}) end, 200) end
+end
+vim.api.nvim_create_autocmd("TabEnter", { callback = vim.schedule_wrap(sync_markdown_view) })
+vim.api.nvim_create_autocmd("User", {
+    pattern = { "DiffBanditSessionOpen", "DiffBanditFileChanged" },
+    callback = vim.schedule_wrap(sync_markdown_view),
+})
+
 -- ◆ 補完
 require("blink.cmp").setup({
     fuzzy = { implementation = "lua" },
