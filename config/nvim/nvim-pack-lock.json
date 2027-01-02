@@ -49,6 +49,10 @@
       "rev": "b91ee5a77a6a9605d9c1aaf4fda74b66082c8297",
       "src": "git@github.com:stevearc/oil.nvim"
     },
+    "render-markdown.nvim": {
+      "rev": "be730c90324bd2bd39af1e1b9cb5453cbde223fd",
+      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+    },
     "snacks.nvim": {
       "rev": "b7ad0b6936caf42f8b62602db05b13dcad749783",
       "src": "https://github.com/folke/snacks.nvim"

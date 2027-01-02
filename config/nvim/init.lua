@@ -38,6 +38,9 @@ vim.pack.add({
     "https://github.com/altermo/ultimate-autopair.nvim",
     "https://github.com/stevearc/conform.nvim",
 
+    -- Markdown
+    "https://github.com/MeanderingProgrammer/render-markdown.nvim",
+
     -- UI・外観
     "https://github.com/catppuccin/nvim",
     "https://github.com/nvim-lualine/lualine.nvim",
@@ -183,9 +186,14 @@ vim.cmd.colorscheme("catppuccin-frappe")
 -- ◆ 実験的 UI2（0.12 新コア UI）
 require("vim._core.ui2").enable()
 
--- ◆ Snacks（検索・ターミナル・インデント）
+-- ◆ Snacks（検索・ターミナル・インデント・画像）
+-- Mermaid の変換には mmdc が呼ばれるため、merman へ渡す bin/mmdc を優先する。
+if vim.fn.executable("merman-cli") == 1 then
+    vim.env.PATH = vim.fn.stdpath("config") .. "/bin:" .. vim.env.PATH
+end
 require("snacks").setup({
     picker = { enabled = true, ui_select = false },
+    image = { enabled = true },
     terminal = {
         win = { position = "float", border = "rounded", width = 0.85, height = 0.8 },
     },
@@ -241,6 +249,11 @@ vim.api.nvim_create_autocmd("FileType", {
             vim.treesitter.start(ev.buf, lang)
         end
     end,
+})
+
+-- ◆ render-markdown（見出し・表・チェックボックスの整形表示）
+require("render-markdown").setup({
+    code = { disable = { "mermaid" } }, -- 図は Snacks が表示する
 })
 
 -- ◆ 補完

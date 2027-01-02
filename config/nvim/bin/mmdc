@@ -1,0 +1,3 @@
+#!/bin/sh
+# Snacks は図の変換に mmdc を呼ぶ。ブラウザ不要の merman へ渡す。
+exec merman-cli mmdc "$@"
