@@ -404,6 +404,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
 -- TypeScript 7 は tsserver を廃止し、tsc に LSP を内蔵している。
 vim.lsp.config("tsgo", { cmd = { "tsc", "--lsp", "--stdio" } })
 
+-- ICU がない Linux でも起動できるようにする。
+vim.lsp.config("marksman", { cmd_env = { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1" } })
+
 -- 保存時に配列まで1行ずつ展開されるのを防ぐ。
 vim.lsp.config("jsonls", { init_options = { provideFormatter = false } })
 
