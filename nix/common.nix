@@ -87,6 +87,9 @@ in
       ddcutil              = null;   # 輝度センサ(ddc)系を除外
     })
 
+    # 画像
+    imagemagick  # 変換と寸法の確認 (Neovim の画像表示が使う)
+
     # Neovim treesitter のパーサビルド用ツールチェーン。
     # nvim 0.12 の nvim-treesitter (main) は `tree-sitter build` でパーサを
     # コンパイルするため、tree-sitter CLI と C コンパイラの両方が必要。
@@ -123,6 +126,12 @@ in
     "tmux".source      = link "config/tmux";
     "yazi".source      = link "config/yazi";
     "zed".source       = link "config/zed";
+  };
+
+  # --- フォント (Linux) ------------------------------------------------------
+  # 端末の文字は手元の端末が描くが、画像にする文字はこのマシンのフォントで描く。
+  xdg.dataFile."fonts" = lib.mkIf pkgs.stdenv.isLinux {
+    source = "${pkgs.hackgen-nf-font}/share/fonts";
   };
 
   # --- ホーム直下への symlink ----------------------------------------------

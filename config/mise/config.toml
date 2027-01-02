@@ -19,3 +19,7 @@ ty = "latest"
 stylua = "latest"
 ruff = "latest"
 prettier = "latest"
+
+# CLI tools (not in nixpkgs)
+"github:Latias94/merman" = "latest"
+"github:CoreyKaylor/diffbandit" = "latest"

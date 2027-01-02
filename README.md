@@ -75,10 +75,17 @@ cd ~/dotfiles
 
 | 管理先 | 担当 |
 | --- | --- |
-| Nix（Home Manager） | Neovim、ripgrep、fd、delta、Tree-sitter CLI、C コンパイラなどの共通ツール |
-| Homebrew | Nix を使わない Mac の共通ツール。C コンパイラには Xcode Command Line Tools も使える |
-| Homebrew（`brew install merman-cli imagemagick`） | Markdown 内の図と画像の表示。merman が Mermaid を図にし、ImageMagick が画像を変換する。未導入ならコードやリンクのまま表示する |
-| mise（`config/mise/config.toml`） | 言語ランタイム、言語サーバー、フォーマッター |
+| Nix（Home Manager） | Neovim、ripgrep、fd、delta、Tree-sitter CLI、C コンパイラ、ImageMagick などの共通ツール |
+| Homebrew | Nix を使わない Mac の共通ツール。C コンパイラには Xcode Command Line Tools を使う |
+| mise（`config/mise/config.toml`） | 言語ランタイム、言語サーバー、フォーマッター、nixpkgs にない CLI（merman、diffbandit） |
+
+Homebrew では次のコマンドで導入する。
+
+```sh
+brew install neovim git ripgrep fd git-delta tree-sitter-cli imagemagick
+```
+
+ImageMagick は Markdown 内の画像を、merman は Mermaid の図を表示する。未導入ならリンクやコードのまま表示する。merman は図の文字をそのマシンのフォントで描くため、SSH 先にもフォントが要る。Linux では Nix が HackGen を入れる。
 
 言語サーバーとフォーマッターは `mise install` でまとめて導入する。gofmt は Go に、rustfmt と rust-analyzer は Rust ツールチェーンに含まれる。
 
