@@ -49,6 +49,10 @@
       "rev": "b91ee5a77a6a9605d9c1aaf4fda74b66082c8297",
       "src": "git@github.com:stevearc/oil.nvim"
     },
+    "remark.nvim": {
+      "rev": "9c4c0001ab4a3ca58eed996979e4c9f2b4653e1e",
+      "src": "https://github.com/smnatale/remark.nvim"
+    },
     "snacks.nvim": {
       "rev": "b7ad0b6936caf42f8b62602db05b13dcad749783",
       "src": "https://github.com/folke/snacks.nvim"
@@ -60,6 +64,10 @@
     "tiny-code-action.nvim": {
       "rev": "0d040ed81f7953118b81cd12681fcdfcac069803",
       "src": "git@github.com:rachartier/tiny-code-action.nvim"
+    },
+    "tiny-glimmer.nvim": {
+      "rev": "b35d4f7b0eaedb75ff99fa694f4d1ea2ce8ce6c8",
+      "src": "https://github.com/rachartier/tiny-glimmer.nvim"
     },
     "tiny-inline-diagnostic.nvim": {
       "rev": "6bdbc9a2f5a846ff5fc55a998ff97c0e2968b7e5",

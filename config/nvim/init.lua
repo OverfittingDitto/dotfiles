@@ -49,6 +49,8 @@ vim.pack.add({
     "https://github.com/rachartier/tiny-cmdline.nvim",
     "https://github.com/rachartier/tiny-code-action.nvim",
     "https://github.com/rachartier/tiny-inline-diagnostic.nvim",
+    "https://github.com/rachartier/tiny-glimmer.nvim",
+    "https://github.com/smnatale/remark.nvim",
 })
 
 -- =============================================================================
@@ -101,7 +103,7 @@ map("i", "jj", "<ESC>", { silent = true, desc = "Escape insert mode" })
 map("n", "x", '"_x', { silent = true, desc = "Delete without yank" })
 
 -- ビジュアルモードで選択範囲をペーストで上書きした際、ヤンク（コピー）履歴を汚さない
-map("x", "p", [["_dP]], { desc = "Paste over selection without losing yanked text" })
+map("x", "p", "P", { desc = "Paste over selection without losing yanked text" })
 
 -- インサートモードのCtrl+cを、完全にEscキーと同じ挙動にする
 map("i", "<C-c>", "<Esc>")
@@ -220,6 +222,19 @@ map("n", "<leader>ca", function() require("tiny-code-action").code_action() end,
 -- ◆ tiny-inline-diagnostic（インラインエラー）
 require("tiny-inline-diagnostic").setup()
 
+-- ◆ tiny-glimmer（ヤンク・貼り付け・Undo のアニメーション）
+require("tiny-glimmer").setup({
+    transparency_color = "#303446", -- catppuccin-frappe の背景色
+    overwrite = { auto_map = false, undo = { enabled = true }, redo = { enabled = true } },
+})
+-- 標準の割り当ては高速入力時にキーの順番が入れ替わるため、expr で元のキーをそのまま返す。
+for key, action in pairs({ p = "paste", P = "Paste", u = "undo", ["<C-r>"] = "redo" }) do
+    map("n", key, function()
+        require("tiny-glimmer")[action]()
+        return key
+    end, { expr = true, desc = "Animated " .. action:lower() })
+end
+
 -- ◆ Treesitter（パーサーは :TSInstall で導入）
 vim.api.nvim_create_autocmd("FileType", {
     callback = function(ev)
@@ -264,10 +279,19 @@ if install_diffbandit_native and vim.g.diffbandit_native ~= false
             .. tostring(ok and err or result), vim.log.levels.WARN)
     end
 end
-require("diffbandit").setup()
+-- <Space> は <Leader> と重なるため、ステージの切り替えは s にする。
+require("diffbandit").setup({
+    actions = { keys = { toggle_stage = "s" } },
+    git = { panel = { keys = { toggle_stage = "s" } } },
+})
 map("n", "<leader>gd", "<Cmd>DiffBandit git<CR>", { desc = "Git diff" })
 map("n", "<leader>gf", "<Cmd>DiffBandit current<CR>", { desc = "Git diff current file" })
 map("n", "<leader>gl", "<Cmd>DiffBandit log<CR>", { desc = "Git log" })
+
+-- ◆ remark.nvim（コードへのコメントを集めて書き出す。差分画面では DiffBandit の gn / gy も使える）
+require("remark").setup({ virtual_text = true })
+map({ "n", "x" }, "gC", "<Cmd>RemarkComment<CR>", { desc = "Comment on code for review" })
+map("n", "<leader>rd", "<Cmd>RemarkDone<CR>", { desc = "Copy review comments" })
 
 -- ◆ Gitsigns（行ごとの Git 状態表示）
 require("gitsigns").setup()
