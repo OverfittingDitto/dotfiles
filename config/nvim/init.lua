@@ -208,6 +208,7 @@ map({ "n", "i", "t" }, "<C-j>", function() Snacks.terminal.toggle() end, { desc 
 require("tiny-cmdline").setup({
     on_reposition = require("tiny-cmdline").adapters.blink,
     native_types  = {},
+    menu_col_offset = 0, -- 候補を入力文字の真下に揃える
     position      = { x = "50%", y = "50%" },
     border        = "rounded",
 })
