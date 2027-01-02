@@ -1,17 +1,3 @@
 #!/bin/sh
 # Snacks は図の変換に mmdc を呼ぶ。ブラウザ不要の merman へ渡す。
-merman-cli mmdc "$@" || exit
-
-# Snacks は変換後に ImageMagick で寸法を調べ、無いと初回の図を表示しない。
-# 先に寸法ファイル（名前.dark.png → 名前.png.info）を置けば、その処理は省かれる。
-while [ $# -gt 1 ]; do
-    [ "$1" = "-o" ] && out=$2
-    shift
-done
-case ${out:-} in
-*.dark.png | *.light.png)
-    # PNG の 17〜24 バイト目が幅と高さ
-    set -- $(od -An -tu1 -j16 -N8 "$out")
-    echo "PNG $(($1 * 16777216 + $2 * 65536 + $3 * 256 + $4))x$(($5 * 16777216 + $6 * 65536 + $7 * 256 + $8)) 96x96" >"${out%.*.png}.png.info"
-    ;;
-esac
+exec merman-cli mmdc "$@"
