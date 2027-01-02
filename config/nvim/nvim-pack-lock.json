@@ -61,6 +61,10 @@
       "rev": "0d040ed81f7953118b81cd12681fcdfcac069803",
       "src": "git@github.com:rachartier/tiny-code-action.nvim"
     },
+    "tiny-glimmer.nvim": {
+      "rev": "b35d4f7b0eaedb75ff99fa694f4d1ea2ce8ce6c8",
+      "src": "https://github.com/rachartier/tiny-glimmer.nvim"
+    },
     "tiny-inline-diagnostic.nvim": {
       "rev": "6bdbc9a2f5a846ff5fc55a998ff97c0e2968b7e5",
       "src": "git@github.com:rachartier/tiny-inline-diagnostic.nvim"
