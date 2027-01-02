@@ -224,6 +224,9 @@ vim.api.nvim_create_autocmd("FileType", {
 opt.autocomplete = true
 opt.completeopt = { "menu", "menuone", "noselect", "popup", "fuzzy" }
 opt.complete = { ".", "w", "b" }
+opt.pumborder = "rounded"
+opt.pumheight = 10
+opt.pummaxwidth = 40
 
 -- ◆ DiffBandit（差分レビューと履歴）
 -- pack.add 後に公式インストーラーで検証・導入する。失敗時は Lua で続行。
@@ -346,7 +349,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
         local client = vim.lsp.get_client_by_id(ev.data.client_id)
         if client and client:supports_method("textDocument/completion", ev.buf) then
             vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
-            vim.opt_local.complete:append("o")
+            vim.opt_local.complete = { "o" } -- バッファ内の単語との重複を避ける
         end
         local opts = { buffer = ev.buf, silent = true }
         map("n", "gd", vim.lsp.buf.definition, opts)
